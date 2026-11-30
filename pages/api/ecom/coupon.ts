@@ -3,7 +3,6 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { logError } from 'lib/services/errorService';
 import { createApiHandler, ExtendedRequest, } from '../apiHandler';
 import Coupon from 'lib/models/coupon/Coupon';
-import { uploadMedia } from '../basic/media';
 import BuyOneGetOne from 'lib/models/ecom/BuyOneGetOne';
 import { APIHandlers } from 'lib/server/middleware';
 import { buildFilterQuery } from 'lib/server/plugins/buildFilterQuery';
@@ -18,6 +17,7 @@ import { cartCheck, getSellerIdFromToken } from 'lib/services/ecomService';
 import { sellerFilter } from 'lib/server/plugins/sellerFilter';
 import { handleApplyCoupon, remove_coupon } from 'lib/services/couponService';
 import CartSku from 'lib/models/ecom/CartSku';
+import { uploadMedia } from 'lib/services/mediaService';
 
 export async function get_filtered_coupon(req: NextApiRequest, res: NextApiResponse) {
   try {

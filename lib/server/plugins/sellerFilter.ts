@@ -34,8 +34,7 @@ export async function sellerFilter<T extends Document>(
         error: { status: 400, message: "Invalid seller ID." },
       };
     }
-
-    // Remove any conflicting $or seller/user filter if token-enforced seller scope applies
+    
     if (field === "seller_id" && Array.isArray((matchQuery as any).$or)) {
       (matchQuery as any).$or = (matchQuery as any).$or.filter(
         (cond: Record<string, any>) => !("seller_id" in cond) && !("user_id" in cond)

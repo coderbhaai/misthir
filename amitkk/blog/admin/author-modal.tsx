@@ -70,14 +70,13 @@ export default function DataModal({ open, handleClose, selectedDataId, handleUpd
     try {
       const formDataToSend = new FormData();
       formDataToSend.append("function", "create_update_author");
+      formDataToSend.append("_id", selectedDataId as string);
       formDataToSend.append("name", formData.name);
       formDataToSend.append("status", String(formData.status));
       formDataToSend.append("content", content);
       formDataToSend.append("path", "author");
       const mediaId = extractMediaId(formData.media_id);
       if (mediaId) { formDataToSend.append("media_id", mediaId); }
-
-      formDataToSend.append("_id", selectedDataId as string);
       if (image) { formDataToSend.append("image", image); }
 
       const res = await apiRequest("POST", `blog/author`, formDataToSend);

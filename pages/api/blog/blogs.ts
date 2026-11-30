@@ -1,7 +1,6 @@
 import { isValidObjectId, Types } from 'mongoose';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import Blog from 'lib/models/blog/Blog';
-import { uploadMedia } from '../basic/media';
 import { generateSitemap, slugify, upsertMeta } from '../basic/meta';
 import BlogBlogmeta from 'lib/models/blog/BlogBlogmeta';
 import Blogmeta from 'lib/models/blog/Blogmeta';
@@ -14,6 +13,7 @@ import Product from 'lib/models/product/Product';
 import { get_page_entry } from '../basic/page';
 import { logError } from 'lib/services/errorService';
 import { cleanContent, getRelatedContent, pivotEntry, safeParse } from 'lib/services/dataService';
+import { uploadMedia } from 'lib/services/mediaService';
 
 export async function get_filtered_blogs(req: NextApiRequest, res: NextApiResponse) {
   try {

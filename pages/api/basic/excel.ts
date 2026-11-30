@@ -7,7 +7,6 @@ import { ExcelConfig } from 'lib/excel/types';
 import { EXCEL_MANAGER, getExcelConfig, isValidExcelType } from 'lib/excel/excel-manager';
 import { ExcelExportResult, getExcelServerConfig } from 'lib/excel/excel-server-manager';
 import XLSX from "xlsx";
-import { uploadFileLocal } from './media';
 import { deleteActionByModuleId, getSingleAction, initAction } from "lib/services/actionService";
 import { cleanBatch, deleteBatch, processRows } from '../jobs/job-utils';
 import { buildFilterQuery } from 'lib/server/plugins/buildFilterQuery';
@@ -18,6 +17,7 @@ import ExcelUpload from 'lib/models/excel/ExcelUpload';
 import ExcelJS from "exceljs";
 import { nanoid } from "nanoid";
 import Product from 'lib/models/product/Product';
+import { uploadFileLocal } from 'lib/services/mediaService';
 
 export interface ITaxCollectedLean {
   _id: Types.ObjectId;

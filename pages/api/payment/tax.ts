@@ -6,6 +6,7 @@ import Tax from 'lib/models/tax/Tax';
 import { APIHandlers } from 'lib/server/middleware';
 import { logError } from 'lib/services/errorService';
 import TaxCollectedSummary from 'lib/models/tax/TaxCollectedSummary';
+import { checkNullValue } from 'lib/services/dataService';
 
 export async function get_filtered_taxes(req: NextApiRequest, res: NextApiResponse) {
   try {
@@ -39,7 +40,7 @@ export async function create_update_tax(req: ExtendedRequest, res: NextApiRespon
             name: data.name,
             rate: data.rate,
             status: data.status,
-            displayOrder: Number(data.displayOrder),
+            displayOrder: checkNullValue(data.displayOrder),
             updatedAt: new Date(),
           }, { new: true });
 
@@ -51,7 +52,7 @@ export async function create_update_tax(req: ExtendedRequest, res: NextApiRespon
       name: data.name,
       rate: data.rate,
       status: data.status,
-      displayOrder: Number(data.displayOrder),
+      displayOrder: checkNullValue(data.displayOrder),
       createdAt: new Date(),
     });
 

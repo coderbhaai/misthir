@@ -1,12 +1,13 @@
 import { isValidObjectId, Types } from 'mongoose';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { syncMediaHub, uploadMedia } from './media';
 import { createApiHandler, ExtendedRequest } from '../apiHandler';
 import Review from 'lib/models/basic/Review';
 import "lib/models";
 import { APIHandlers } from 'lib/server/middleware';
 import { logError } from 'lib/services/errorService';
 import { getUserIdFromToken } from 'lib/services/authService';
+import { syncMediaHub, uploadMedia } from 'lib/services/mediaService';
+import { checkNullValue } from 'lib/services/dataService';
 
 export async function create_update_review(req: ExtendedRequest, res: NextApiResponse) { 
   try {
@@ -81,7 +82,7 @@ export async function update_review(req: ExtendedRequest, res: NextApiResponse) 
               rating,
               review,
               status:data.status,
-              displayOrder: Number(data.displayOrder),
+              displayOrder: checkNullValue(data.displayOrder),
               updatedAt: new Date(),
             }, $setOnInsert: { createdAt: new Date() }
           }, { new: true, upsert: true }

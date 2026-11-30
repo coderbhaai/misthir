@@ -1,21 +1,12 @@
 import { isValidObjectId, Types } from 'mongoose';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { uploadMedia } from '../basic/media';
-import Productmeta from 'lib/models/product/Productmeta';
-import { generateSitemap, slugify, upsertMeta } from '../basic/meta';
-import ProductBrand from 'lib/models/product/ProductBrand';
-import User from 'lib/models/spatie/User';
-import UserRole from 'lib/models/spatie/UserRole';
-import UserPermission from 'lib/models/spatie/UserPermission';
-import Ingridient from 'lib/models/product/Ingridient';
-import ProductFeature from 'lib/models/product/ProductFeature';
-import Commission from 'lib/models/product/Commission';
 import BankDetail from 'lib/models/product/BankDetail';
 import Documentation from 'lib/models/product/Documentation';
 import { createApiHandler, ExtendedRequest } from '../apiHandler';
 import { APIHandlers } from 'lib/server/middleware';
 import { logError } from 'lib/services/errorService';
 import { buildFilterQuery } from 'lib/server/plugins/buildFilterQuery';
+import { uploadMedia } from 'lib/services/mediaService';
 
 // Bank Detail
   export async function get_filtered_bank_details(req: NextApiRequest, res: NextApiResponse) {

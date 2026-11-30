@@ -28,4 +28,7 @@ const orderSkuSchema = new Schema<OrderSkuDoc>({
 );
 
 orderSkuSchema.virtual("orderSkuDiscount", { ref: "OrderSkuDiscount", localField: "_id", foreignField: "order_sku_id", justOne: true });
+orderSkuSchema.virtual("details", { ref: "OrderSkuDetail", localField: "_id", foreignField: "order_sku_id", justOne: false });
+orderSkuSchema.virtual("orderSkuDiscount", { ref: "OrderSkuDiscount", localField: "_id", foreignField: "order_sku_id", justOne: true });
+
 export default mongoose.models.OrderSku || mongoose.model<OrderSkuDoc>("OrderSku", orderSkuSchema);

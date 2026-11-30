@@ -2,13 +2,14 @@
 
 import { isValidObjectId, Types } from 'mongoose';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { uploadMedia } from './media';
 import Client from 'lib/models/basic/Client';
 import Contact from 'lib/models/basic/Contact';
 import { createApiHandler, ExtendedRequest } from '../apiHandler';
 import { APIHandlers } from 'lib/server/middleware';
 import { buildFilterQuery } from 'lib/server/plugins/buildFilterQuery';
 import { logError } from 'lib/services/errorService';
+import { uploadMedia } from 'lib/services/mediaService';
+import { checkNullValue } from 'lib/services/dataService';
 
 // Client
   export async function get_all_clients(req: NextApiRequest, res: NextApiResponse) {
@@ -54,7 +55,7 @@ import { logError } from 'lib/services/errorService';
               phone: data.phone,
               role: data.role,
               status: data.status,
-              displayOrder: data.displayOrder,
+              displayOrder: checkNullValue(data.displayOrder),
               media_id: media_id ?? undefined,
               content: data.content,
               updatedAt: new Date(),
@@ -71,7 +72,7 @@ import { logError } from 'lib/services/errorService';
         phone: data.phone,
         role: data.role,
         status: data.status,
-        displayOrder: data.displayOrder,
+        displayOrder: checkNullValue(data.displayOrder),
         media_id: media_id ?? undefined,
         content: data.content,
         createdAt: new Date(),

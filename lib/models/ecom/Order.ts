@@ -1,9 +1,10 @@
 import mongoose, { Schema, model, models, Types, Document } from "mongoose";
 
 export interface OrderDoc extends Document<Types.ObjectId> {
-  user_id?: string | Types.ObjectId;
-  billing_address_id?: string | Types.ObjectId;
-  shipping_address_id?: string | Types.ObjectId;
+  user_id?: Types.ObjectId;
+  billing_address_id?: Types.ObjectId;
+  shipping_address_id?: Types.ObjectId;
+  network_id?: Types.ObjectId;
   paymode?: string;
   weight?: number;
   total?: number;
@@ -18,6 +19,7 @@ const orderSchema = new Schema<OrderDoc>({
     user_id: { type: Schema.Types.ObjectId, ref: 'User' },
     billing_address_id: { type: Schema.Types.ObjectId, ref: 'Address',  },
     shipping_address_id: { type: Schema.Types.ObjectId, ref: 'Address', },
+    network_id: { type: Schema.Types.ObjectId, ref: 'Network', },
     paymode: { type: String },
     weight: { type: Number },
     total: { type: Number },

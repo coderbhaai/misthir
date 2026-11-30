@@ -3,17 +3,112 @@ import { createApiHandler } from "../apiHandler";
 import { NextApiRequest, NextApiResponse } from "next";
 import Order from "lib/models/ecom/Order";
 import { logError } from "lib/services/errorService";
-import mongoose from "mongoose";
+import mongoose, { PipelineStage, Types } from "mongoose";
 import OrderSku from "lib/models/ecom/OrderSku";
 import { getGenericContent } from "lib/services/dataService";
 import { getUserIdFromToken } from "lib/services/authService";
+import { buildFilterQuery } from "lib/server/plugins/buildFilterQuery";
+import { sellerFilter } from "lib/server/plugins/sellerFilter";
+import { getSellerIdFromToken } from "lib/services/ecomService";
 
-export async function get_all_orders(req: NextApiRequest, res: NextApiResponse) {
+const ORDER_SKU_FILTER_KEYS = [ "seller_id", "product_id", "sku_id", "flavor_id", ] as const;
+
+const ORDER_POPULATE = [
+  { path: "orderCharges" },
+  { path: "orderCoupon" },
+  { path: "orderSellerCharges" },
+  { path: "user_id" },
+  { path: "orderSkus",
+    populate: [
+      { path: "sku_id" },
+      { path: "seller_id", select: "name email phone" },
+      { path: "flavor_id", select: "name" },
+      { path: "orderSkuDiscount" },
+      { path: "details", populate: { path: "module_id" } },
+      {
+        path: "product_id",
+        select: "name slug url seller_id",
+        populate: { path: "seller_id", select: "name email phone" },
+      },
+    ],
+  },
+];
+
+export async function get_filtered_orders(req: NextApiRequest, res: NextApiResponse) {
   try {
-    const data = await Order.find().populate([ { path: 'orderCharges' }, { path: 'user_id' }, { path: 'orderSkus', populate: [ { path: 'sku_id' }, { path: 'product_id', populate: [ { path: 'mediaHubs', populate: { path: 'media_id' } } ] } ]  }]);
+    const { filters = {}, page = 0, limit = 10 } = req.body || {};
 
-    return res.status(200).json({ message: 'All ORders Fetched', data });
-  } catch (error) { return await logError(error, { function: "get_all_orders", payload: req.body }); }
+    const orderSkuMatch: Record<string, any> = {};
+    for (const key of ORDER_SKU_FILTER_KEYS) {
+      const value = filters[key];
+      if (!value) continue;
+
+      if (Array.isArray(value) && value.length > 0) {
+        orderSkuMatch[key] = { $in: value.map((id: string) => new Types.ObjectId(id)) };
+      } else if (typeof value === "string") {
+        orderSkuMatch[key] = new Types.ObjectId(value);
+      }
+    }
+
+    const hasSkuFilters = Object.keys(orderSkuMatch).length > 0;
+    const { matchQuery, skip, limit: safeLimit } = buildFilterQuery( filters, { page, limit, defaultLimit: 10, maxLimit: 100, ignoreKeys: [...ORDER_SKU_FILTER_KEYS] } );
+    
+    const { sellerId, error } = await getSellerIdFromToken(req);
+    if (error) { return res.status(error.status).json({ message: error.message }); }
+    if (sellerId) { matchQuery.seller_id = new mongoose.Types.ObjectId(sellerId); }
+
+    const pipeline: PipelineStage[] = [];
+
+    if (Object.keys(matchQuery).length > 0) {
+      pipeline.push({ $match: matchQuery });
+    }
+
+    if (hasSkuFilters) {
+      pipeline.push(
+        {
+          $lookup: {
+            from: "orderskus",
+            let: { orderId: "$_id" },
+            pipeline: [
+              {
+                $match: {
+                  $expr: { $eq: ["$order_id", "$$orderId"] },
+                  ...orderSkuMatch,
+                },
+              },
+              { $limit: 1 },
+            ],
+            as: "_matchedSkus",
+          },
+        },
+        {
+          $match: {
+            "_matchedSkus.0": { $exists: true },
+          },
+        },
+        {
+          $project: {
+            _matchedSkus: 0,
+          },
+        }
+      );
+    }
+
+    pipeline.push(
+      { $sort: { createdAt: -1 } },
+      { $facet: {
+          metadata: [{ $count: "total" }],
+          docs: [{ $skip: skip }, { $limit: safeLimit }],
+      }}
+    );
+
+    const [result] = await Order.aggregate(pipeline);
+    const total = result?.metadata?.[0]?.total ?? 0;
+    const rawDocs = result?.docs ?? [];
+    const hydratedDocs = rawDocs.map((doc: any) => Order.hydrate(doc));
+    const data = await Order.populate(hydratedDocs, ORDER_POPULATE);
+    return res.status(200).json({ message: "Fetched all Orders", data, pagination: { total, page, limit: safeLimit, pages: Math.ceil(total / safeLimit) } });
+  } catch (error) { return await logError(error, { function: "get_filtered_orders", payload: req.body, }); }
 }
 
 export async function get_seller_orders(req: NextApiRequest, res: NextApiResponse) {
@@ -115,7 +210,7 @@ export async function get_user_orders(req: NextApiRequest, res: NextApiResponse)
 }
 
 export const functions: APIHandlers = {
-  get_all_orders : { middlewares: [] },
+  get_filtered_orders : { middlewares: [] },
   get_seller_orders : { middlewares: [] },
   get_single_order : { middlewares: ["checkPostMethod"] },
   
@@ -123,7 +218,7 @@ export const functions: APIHandlers = {
 }
 
 export const orderHandlers = {
-  get_all_orders,
+  get_filtered_orders,
   get_seller_orders,
   get_single_order,
 

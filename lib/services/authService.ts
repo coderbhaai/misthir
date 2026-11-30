@@ -311,3 +311,14 @@ export async function createOtp({ type, email, phone, ttlMinutes = 5, req }: Otp
 
   return entry;
 }
+
+export async function resolveUserId(email?: string, phone?: string): Promise<Types.ObjectId | undefined> {
+  try{
+    const normalizedEmail = typeof email === "string" ? email.trim() : "";
+    const normalizedPhone = typeof phone === "string" ? phone.trim() : "";
+    if (!normalizedEmail || !normalizedPhone) { return undefined; }
+  
+    const matchedUser = await User.findOne({ email: normalizedEmail, phone: normalizedPhone }).select("_id").lean<{ _id: Types.ObjectId } | null>();
+    return matchedUser?._id;
+  } catch (error) { await logError(error, { function: "resolveUserId", payload: { email, phone } }); }
+}

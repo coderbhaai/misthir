@@ -5,7 +5,7 @@ import { APIHandlers } from '../../../lib/server/middleware';
 import { buildFilterQuery } from 'lib/server/plugins/buildFilterQuery';
 import Keyword from 'lib/models/basic/Keyword';
 import { logError } from 'lib/services/errorService';
-import { safeParse } from 'lib/services/dataService';
+import { checkNullValue, safeParse } from 'lib/services/dataService';
 
 export async function create_update_keyword(req: ExtendedRequest, res: NextApiResponse) { 
   try {
@@ -70,7 +70,7 @@ export async function update_keyword(req: ExtendedRequest, res: NextApiResponse)
               rating,
               review,
               status:data.status,
-              displayOrder: Number(data.displayOrder),
+              displayOrder: checkNullValue(data.displayOrder),
               updatedAt: new Date(),
             }, $setOnInsert: { createdAt: new Date() }
           }, { new: true, upsert: true }

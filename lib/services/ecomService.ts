@@ -20,6 +20,9 @@ import { handleApplyCoupon, syncCartCouponSuggestions } from "./couponService";
 import { syncSellerCartCharges } from "./sellerService";
 import CartSellerCharges from "lib/models/seller/CartSellerCharges";
 import SellerSiteSetting from "lib/models/seller/SellerSiteSetting";
+import CartCoupon from "lib/models/coupon/CartCoupon";
+import CartConsent from "lib/models/ecom/CartConsent";
+import CartCouponSuggestion from "lib/models/coupon/CartCouponSuggestion";
 
 export interface SellerResolveResult {
   sellerId: string | null;
@@ -444,8 +447,6 @@ export async function syncCartAllowCod(cart_id: string | Types.ObjectId) {
         module: "Allow Cod",
         status: true,
       }).lean();
-
-      console.log("settings" ,settings)
   
       const allowedSellerIds = new Set<string>();
       for (const setting of settings as any[]) {
@@ -672,5 +673,27 @@ export async function syncCartAllowCod(cart_id: string | Types.ObjectId) {
   export async function deleteCartSkuDiscount(discountId: unknown) {
     if (!discountId) return null;
     return await CartSkuDiscount.findByIdAndDelete(discountId);
+  }
+
+  export async function clearCartById(cart_id: string | Types.ObjectId) {
+    try {
+      if (!cart_id || !mongoose.Types.ObjectId.isValid(String(cart_id))) { return { status: false, message: "Invalid or missing cart_id" }; }
+      const cartObjectId = new mongoose.Types.ObjectId(String(cart_id));
+
+      await Promise.all([
+        CartSkuDetail.deleteMany({ cart_id: cartObjectId }),
+        CartSkuDiscount.deleteMany({ cart_id: cartObjectId }),
+        CartSku.deleteMany({ cart_id: cartObjectId }),
+        CartCharges.deleteMany({ cart_id: cartObjectId }),
+        CartSellerCharges.deleteMany({ cart_id: cartObjectId }),
+        CartCoupon.deleteMany({ cart_id: cartObjectId }),
+        CartConsent.deleteMany({ cart_id: cartObjectId }),
+        CartCouponSuggestion.deleteMany({ cart_id: cartObjectId }),
+      ]);
+
+      const deletedCart = await Cart.findByIdAndDelete(cartObjectId);
+
+      return { status: true, message: deletedCart ? "Cart cleared successfully" : "Cart already cleared", cart_id: String(cartObjectId) };
+    } catch (error) { return await logError(error, { function: "clearCartById", payload: { cart_id } }); }
   }
 // FUNCTIONS

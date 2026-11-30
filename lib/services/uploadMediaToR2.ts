@@ -1,8 +1,5 @@
-import fs from "fs";
-import path from "path";
 import { v4 as uuidv4 } from "uuid";
 import { S3Client, PutObjectCommand, DeleteObjectCommand, HeadObjectCommand, } from "@aws-sdk/client-s3";
-import { getPaths } from "pages/api/basic/media";
 import Media from "lib/models/basic/Media";
 import { sanitizeText } from "lib/services/dataService";
 import { logError } from "lib/services/errorService";

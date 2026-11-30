@@ -1,7 +1,6 @@
 import mongoose, { isValidObjectId, Types } from 'mongoose';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import Page from 'lib/models/basic/Page';
-import { uploadMedia } from './media';
 import { generateSitemap, slugify, upsertMeta } from './meta';
 import PageDetail from 'lib/models/basic/PageDetail';
 import models from "lib/models";
@@ -20,6 +19,7 @@ import UrlRegistry, { UrlRegistryProps } from 'lib/models/basic/UrlRegistry';
 import { getUserIdFromToken } from 'lib/services/authService';
 import { logError } from 'lib/services/errorService';
 import { checkNullValue, getBlockContent, getRelatedContent } from 'lib/services/dataService';
+import { uploadMedia } from 'lib/services/mediaService';
 
 type PageInput = {
   name: string;

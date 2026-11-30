@@ -16,7 +16,7 @@ import Address from 'lib/models/address/Address';
 import CartConsent from 'lib/models/ecom/CartConsent';
 import { processModuleFinancials } from 'lib/services/financialService';
 import { logError } from 'lib/services/errorService';
-import { cartCheck, create_cart, getPopulatedCartQuery, handleConsent, update_cart } from 'lib/services/ecomService';
+import { cartCheck, clearCartById, create_cart, getPopulatedCartQuery, handleConsent, update_cart } from 'lib/services/ecomService';
 import OrderSellerCharges from 'lib/models/seller/OrderSellerCharges';
 import { CartSellerChargesDoc } from 'lib/models/seller/CartSellerCharges';
 import OrderSkuDiscount from 'lib/models/ecom/OrderSkuDiscount';
@@ -348,6 +348,8 @@ export async function createOrderFromCart(cart_id: string, res: NextApiResponse)
     await processModuleFinancials({ module: "Order", module_id: savedOrder._id, items: financialItems, billingState });
     await handleConsent(savedOrder._id, cart.cartConsent);
     await initAction("Ecom", savedOrder._id as Types.ObjectId);
+
+    // await clearCartById(cart_id);
     return { status: true, message: "Order Placed", order_id };
   } catch (error) { return await logError(error, { function: "createOrderFromCart", payload: { cart_id } }); }
 }

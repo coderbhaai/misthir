@@ -94,6 +94,36 @@ export async function pivotEntry(
   }
 }
 
+export async function ensurePivotEntry<T = any>(
+  model: AnyModel,
+  parentId: mongoose.Types.ObjectId | string | undefined | null,
+  childId: mongoose.Types.ObjectId | string | undefined | null,
+  parentKey: string,
+  childKey: string,
+  extraFields: Record<string, any> = {}
+): Promise<T | null> {
+  try {
+    console.log("ensurePivotEntry", model, parentId, childId, parentKey, childKey, extraFields)
+
+    if (!parentId || !childId) return null;
+
+    const parentObjectId = new mongoose.Types.ObjectId(parentId);
+    const childObjectId = new mongoose.Types.ObjectId(childId);
+
+    const filter = { [parentKey]: parentObjectId, [childKey]: childObjectId };
+
+    const entry = await model.findOneAndUpdate(filter, {
+        $setOnInsert: { ...filter, ...extraFields, createdAt: new Date() },
+      }, { upsert: true, new: true }
+    );
+
+    return entry as T;
+  } catch (error) {
+    await logError(error, { function: "ensurePivotEntry", payload: { modelName: model?.modelName, parentId, childId, parentKey, childKey, } });
+    return null;
+  }
+}
+
 // export async function getRelatedContent({ module, moduleId }: { module: string; moduleId: string }) {
 //   try {
 //     const id = new Types.ObjectId(moduleId);

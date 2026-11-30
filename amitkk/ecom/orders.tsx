@@ -7,25 +7,25 @@ import { OrderProps } from "@amitkk/ecom/types";
 import { useState } from "react";
 
 export function AdminOrders() {
-    const admin =   useAdminPage<OrderProps>({ listEndpoint: "ecom/wishlist", listFunction: "get_filtered_wishlist" });
+    const admin =   useAdminPage<OrderProps>({ listEndpoint: "ecom/order", listFunction: "get_filtered_orders" });
     const [viewMode, setViewMode] = useState<"table" | "card">("table");
 
     const FILTER_CONFIG = [
-        { name: "SearchFilter", grid: "col-span-9", },
+        { name: "UserFilter", grid: "col-span-3", },
+        { name: "SellerFilter", grid: "col-span-3", },
+        { name: "SearchFilter", grid: "col-span-3", },
         { name: "StatusFilter", grid: "col-span-3", },
     ] as const;
 
     const head: { id: string; label: string }[] = [
                     { id: "user", label: "User" },
                     { id: "Product", label: "Product" },
-                    { id: "Remarks", label: "Remarks" },
-                    { id: "date", label: "Date" },
-                    { id: "Status", label: "Status" },
+                    { id: "Charges", label: "Charges" },
                 ];
 
     const [openExport, setOpenExport] = useState(false);
     const handleExportClose = () => { setOpenExport(false); }
-    const exportProps = { open: openExport, handleClose: handleExportClose, type: "Admin Wishlist", change_type: false };
+    const exportProps = { open: openExport, handleClose: handleExportClose, type: "Admin Orders", change_type: false };
 
     return (
         <AdminTableLayout admin={admin} title="Orders" showViewToggle={true} viewMode={viewMode} onViewModeChange={setViewMode} filters={FILTER_CONFIG} head={head} 

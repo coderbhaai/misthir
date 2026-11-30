@@ -1,7 +1,6 @@
 import { Types } from 'mongoose';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import UserPermission from 'lib/models/spatie/UserPermission';
-import { uploadMedia } from './media';
 import { createApiHandler, ExtendedRequest } from '../apiHandler';
 import { APIHandlers } from '../../../lib/server/middleware';
 import { buildFilterQuery } from 'lib/server/plugins/buildFilterQuery';
@@ -11,6 +10,7 @@ import UrlRegistry from 'lib/models/basic/UrlRegistry';
 import { getUserIdFromToken } from 'lib/services/authService';
 import { logError } from 'lib/services/errorService';
 import { checkNullValue } from 'lib/services/dataService';
+import { uploadMedia } from 'lib/services/mediaService';
 
 interface IMenu {
   _id: Types.ObjectId | string;

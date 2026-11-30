@@ -118,6 +118,12 @@ import SellerIncomeSellerPayoutRequest from "./seller/SellerIncomeSellerPayoutRe
 import SellerPayoutRequest from "./seller/SellerPayoutRequest";
 import SellerSiteSetting from "./seller/SellerSiteSetting";
 
+import Network from "./network/Network";
+import UserNetwork from "./network/UserNetwork";
+import Occasion from "./network/Occasion";
+import OrderUserNetworkOccasion from "./network/OrderUserNetworkOccasion";
+import UserNetworkOccasion from "./network/UserNetworkOccasion";
+
 const rawModels: Record<string, any> = {
  // Refrences
   User, Media, MediaHub,
@@ -164,6 +170,9 @@ const rawModels: Record<string, any> = {
 
   // Seller
   CartSellerCharges, OrderSellerCharges, Payment, SellerIncome, SellerIncomeSellerPayoutRequest, SellerPayoutRequest, SellerSiteSetting, 
+
+  // Network
+  Network, UserNetwork, Occasion, OrderUserNetworkOccasion, UserNetworkOccasion, 
 };
 
 export type AnyModel = mongoose.Model<any, any, any, any, any, any>;

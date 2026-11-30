@@ -10,8 +10,8 @@ export interface OrderSkuDetailDoc extends Document<Types.ObjectId> {
 }
 
 const OrderSkuDetailSchema = new Schema<OrderSkuDetailDoc>({
-    order_id: { type: Schema.Types.ObjectId, ref: 'Cart', required: true },
-    order_sku_id: { type: Schema.Types.ObjectId, ref: 'Cart', required: true },
+    order_id: { type: Schema.Types.ObjectId, ref: 'Order', required: true },
+    order_sku_id: { type: Schema.Types.ObjectId, ref: 'OrderSku', required: true },
     module: { type: String, required: true },
     module_id: { type: Schema.Types.ObjectId, required: true, refPath: "module" },
   }, { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }

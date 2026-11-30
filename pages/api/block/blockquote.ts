@@ -1,12 +1,12 @@
 import { isValidObjectId, Types } from 'mongoose';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { uploadMedia } from '../basic/media';
 import { createApiHandler, ExtendedRequest } from '../apiHandler';
 import { APIHandlers } from '../../../lib/server/middleware';
 import { buildFilterQuery } from 'lib/server/plugins/buildFilterQuery';
 import BlockQuote from 'lib/models/block/BlockQuote';
 import { logError } from 'lib/services/errorService';
-import { cleanContent } from 'lib/services/dataService';
+import { checkNullValue, cleanContent } from 'lib/services/dataService';
+import { uploadMedia } from 'lib/services/mediaService';
 
 export async function get_filtered_blockquotes(req: NextApiRequest, res: NextApiResponse) {
   try {
@@ -53,7 +53,7 @@ export async function create_update_blockquote(req: ExtendedRequest, res: NextAp
             bg_colour: data.bg_colour,
             content: cleanContent(data.content),
             status: data.status ?? true,
-            displayOrder: Number(data.displayOrder) || 0,
+            displayOrder: checkNullValue(data.displayOrder),
             updatedAt: new Date(),
           }, { new: true } 
         );
@@ -74,7 +74,7 @@ export async function create_update_blockquote(req: ExtendedRequest, res: NextAp
       bg_colour: data.bg_colour,
       media_id,
       status: data.status ?? true,
-      displayOrder: Number(data.displayOrder) || 0,
+      displayOrder: checkNullValue(data.displayOrder),
       createdAt: new Date(),
     });
 

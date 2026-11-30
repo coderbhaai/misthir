@@ -1,6 +1,5 @@
 import mongoose, { isValidObjectId, Types } from 'mongoose';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { uploadMedia } from '../basic/media';
 import Productmeta from 'lib/models/product/Productmeta';
 import { generateSitemap, slugify, upsertMeta } from '../basic/meta';
 import ProductBrand from 'lib/models/product/ProductBrand';
@@ -9,15 +8,14 @@ import UserRole from 'lib/models/spatie/UserRole';
 import UserPermission from 'lib/models/spatie/UserPermission';
 import Ingridient from 'lib/models/product/Ingridient';
 import ProductFeature from 'lib/models/product/ProductFeature';
-import Commission from 'lib/models/product/Commission';
-import BankDetail from 'lib/models/product/BankDetail';
-import Documentation from 'lib/models/product/Documentation';
 import { createApiHandler, ExtendedRequest } from '../apiHandler';
 import { APIHandlers } from 'lib/server/middleware';
 import { logError } from 'lib/services/errorService';
 import { buildFilterQuery } from 'lib/server/plugins/buildFilterQuery';
 import { getUserModule } from 'lib/services/authService';
 import { getSellerIdFromToken } from 'lib/services/ecomService';
+import { uploadMedia } from 'lib/services/mediaService';
+import { checkNullValue } from 'lib/services/dataService';
 
 // Productmeta
   export async function get_filtered_product_meta(req: NextApiRequest, res: NextApiResponse) {
@@ -25,41 +23,19 @@ import { getSellerIdFromToken } from 'lib/services/ecomService';
       const { filters = {}, page = 0, limit = 10 } = req.body || {};
       const { matchQuery, skip, limit: safeLimit } = buildFilterQuery(filters, { page, limit, defaultLimit: 10, maxLimit: 100, searchableFields: ["name", "url"] });
       const total = await Productmeta.countDocuments(matchQuery);
- 
-      // 1. Fetch data with only the models that actually exist (media_id, meta_id, parent_id)
-      const data = await Productmeta.find(matchQuery)
-        .populate([ 
-          { path: 'media_id' }, 
-          { path: 'meta_id' }, 
-          { path: "parent_id" } 
-        ])
-        .lean() // use lean so we can modify or inject fields freely
-        .skip(skip)
-        .limit(safeLimit)
-        .sort({ createdAt: -1 });
 
-      // 2. If you need to resolve custom parent relations without a Relationship model, 
-      // you can map through them or extract IDs if they are stored as flat arrays:
-      // (Example: if parentsFlat contains an array of ObjectIds pointing to other Productmetas)
+      const data = await Productmeta.find(matchQuery).populate([ { path: 'media_id' }, { path: 'meta_id' }, { path: "parent_id" } ]).lean().skip(skip).limit(safeLimit).sort({ createdAt: -1 });
+
       const enhancedData = await Promise.all(data.map(async (item: any) => {
         if (item.parentsFlat && item.parentsFlat.length > 0) {
-          // Fetch the parent meta items directly from Productmeta model
           const parentDocs = await Productmeta.find({ _id: { $in: item.parentsFlat } }).select('name url').lean();
-          
-          // Map them back to match the structure your frontend expects (e.g. parentsRelation)
           item.parentsRelation = parentDocs.map(p => ({ parent_id: p }));
         }
         return item;
       }));
 
-      return res.status(200).json({ 
-        message: 'Fetched all Product Metas', 
-        data: enhancedData, 
-        pagination: { total, page, limit: safeLimit, pages: Math.ceil(total / safeLimit) } 
-      });
-    } catch (error) { 
-      return await logError(error, { function: "get_filtered_product_meta", payload: req.body }); 
-    }
+      return res.status(200).json({ message: 'Fetched all Product Metas', data: enhancedData, pagination: { total, page, limit: safeLimit, pages: Math.ceil(total / safeLimit) } });
+    } catch (error) { return await logError(error, { function: "get_filtered_product_meta", payload: req.body }); }
 }
 
   export async function get_single_product_meta(req: NextApiRequest, res: NextApiResponse){
@@ -106,7 +82,7 @@ import { getSellerIdFromToken } from 'lib/services/ecomService';
               meta_id: meta_id,
               content: data.content,
               status: data.status,
-              displayOrder: data.displayOrder,
+              displayOrder: checkNullValue(data.displayOrder),
               updatedAt: new Date(),
             }, { new: true });
 
@@ -124,7 +100,7 @@ import { getSellerIdFromToken } from 'lib/services/ecomService';
         meta_id: meta_id,
         content: data.content,
         status: data.status,
-        displayOrder: data.displayOrder,
+        displayOrder: checkNullValue(data.displayOrder),
         createdAt: new Date(),
       });
 
@@ -241,7 +217,7 @@ import { getSellerIdFromToken } from 'lib/services/ecomService';
               meta_id: meta_id,
               content: data.content,
               status: data.status,
-              displayOrder: data.displayOrder,
+              displayOrder: checkNullValue(data.displayOrder),
               updatedAt: new Date(),
             }, { new: true });
 
@@ -259,7 +235,7 @@ import { getSellerIdFromToken } from 'lib/services/ecomService';
         meta_id: meta_id,
         content: data.content,
         status: data.status,
-        displayOrder: data.displayOrder,
+        displayOrder: checkNullValue(data.displayOrder),
         createdAt: new Date(),
       });
 
@@ -356,7 +332,7 @@ import { getSellerIdFromToken } from 'lib/services/ecomService';
               name: data.name,
               media_id: media_id,
               status: data.status,
-              displayOrder: data.displayOrder,
+              displayOrder: checkNullValue(data.displayOrder),
               updatedAt: new Date(),
             }, { new: true });
 
@@ -370,7 +346,7 @@ import { getSellerIdFromToken } from 'lib/services/ecomService';
         name: data.name,
         media_id: media_id,
         status: data.status,
-        displayOrder: data.displayOrder,
+        displayOrder: checkNullValue(data.displayOrder),
         createdAt: new Date(),
       });
 
@@ -444,7 +420,7 @@ import { getSellerIdFromToken } from 'lib/services/ecomService';
               media_id: media_id,
               meta_id: meta_id,
               status: data.status,
-              displayOrder: data.displayOrder,
+              displayOrder: checkNullValue(data.displayOrder),
               updatedAt: new Date(),
             }, { new: true });
 
@@ -462,7 +438,7 @@ import { getSellerIdFromToken } from 'lib/services/ecomService';
         media_id: media_id,
         meta_id: meta_id,
         status: data.status,
-        displayOrder: data.displayOrder,
+        displayOrder: checkNullValue(data.displayOrder),
         createdAt: new Date(),
       });
 

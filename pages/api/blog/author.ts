@@ -2,11 +2,11 @@
 import { isValidObjectId, Types } from 'mongoose';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import Author from 'lib/models/blog/Author';
-import { uploadMedia } from '../basic/media';
 import { logError } from 'lib/services/errorService';
 import { createApiHandler, ExtendedRequest } from '../apiHandler';
 import { APIHandlers } from '../../../lib/server/middleware';
 import { buildFilterQuery } from 'lib/server/plugins/buildFilterQuery';
+import { uploadMedia } from 'lib/services/mediaService';
 
 export async function get_filtered_author(req: NextApiRequest, res: NextApiResponse) {
   try {
@@ -39,24 +39,17 @@ export async function create_update_author(req: ExtendedRequest, res: NextApiRes
     let media_id: string | null = null;
     if (data.media_id && isValidObjectId(data.media_id)) { media_id = data.media_id; }
     const file = Array.isArray(req.files?.image) ? req.files.image[0] : req.files?.image;
-    
-    if (file) {
-      media_id = await uploadMedia({ file, name: data.name, pathType: data.path, media_id: data.media_id ?? null, user_id: null });
-    }
+    if (file) { media_id = await uploadMedia({ file, name: data.name, pathType: data.path, media_id: data.media_id ?? null, user_id: null }); }
 
     if (modelId && isValidObjectId(modelId)) {
       try {
-        const updated = await Author.findByIdAndUpdate(
-          modelId,
-          {
+        const updated = await Author.findByIdAndUpdate(modelId, {
             name: data.name,
             status: data.status,
             media_id: media_id ?? undefined,
             content: data.content,
             updatedAt: new Date(),
-          },
-          { new: true }
-        );
+          }, { new: true });
 
         if (!updated) { return res.status(404).json({ message: '❌ Entry not found for update' }); }
         return res.status(200).json({ message: '✅ Entry updated successfully', data: updated });

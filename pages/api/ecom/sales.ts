@@ -9,11 +9,11 @@ import { logError } from 'lib/services/errorService';
 import { buildFilterQuery } from 'lib/server/plugins/buildFilterQuery';
 import SaleTarget from 'lib/models/sales/SaleTarget';
 import BuyOneGetOne from 'lib/models/ecom/BuyOneGetOne';
-import { uploadMedia } from '../basic/media';
 import CartSku from 'lib/models/ecom/CartSku';
 import SaleUpsell from 'lib/models/sales/SaleUpsell';
 import { sellerFilter } from 'lib/server/plugins/sellerFilter';
 import { getSellerIdFromToken } from 'lib/services/ecomService';
+import { uploadMedia } from 'lib/services/mediaService';
 
 export async function get_filtered_sales(req: NextApiRequest, res: NextApiResponse) {
   try {

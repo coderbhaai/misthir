@@ -16,7 +16,7 @@ import Tax from 'lib/models/tax/Tax';
 import { getReviews } from '../basic/review';
 import { APIHandlers } from 'lib/server/middleware';
 import { buildFilterQuery } from 'lib/server/plugins/buildFilterQuery';
-import { escapeRegExp, getRelatedContent, pivotEntry } from 'lib/services/dataService';
+import { checkNullValue, escapeRegExp, getRelatedContent, pivotEntry } from 'lib/services/dataService';
 import { syncMediaHub } from 'lib/services/mediaService';
 import { logError } from 'lib/services/errorService';
 import { getLinkedProductIds, getSellerIdFromToken, upsertSku } from 'lib/services/ecomService';
@@ -206,7 +206,7 @@ export async function create_update_product(req: ExtendedRequest, res: NextApiRe
             tax_id: data.tax_id,
             meta_id: meta_id,
             status: data.status,
-            displayOrder: data.displayOrder,
+            displayOrder: checkNullValue(data.displayOrder),
             adminApproval: data.adminApproval,
             dietary_type: data.dietary_type,
             short_desc: data.short_desc,
@@ -243,7 +243,7 @@ export async function create_update_product(req: ExtendedRequest, res: NextApiRe
         tax_id: data.tax_id,
         meta_id: meta_id,
         status: data.status,
-        displayOrder: data.displayOrder,
+        displayOrder: checkNullValue(data.displayOrder),
         adminApproval: data.adminApproval,
         dietary_type: data.dietary_type,
         short_desc: data.short_desc,

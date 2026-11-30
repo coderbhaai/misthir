@@ -172,7 +172,7 @@ export default function AddressForm({ selectedAddressId, onSubmit, user_id }: Da
             <GenericSelectInput label="City" name="city" value={cityOptions.find(opt => opt._id === formData.city_id) || null} 
             options={cityOptions}
             onChange={({ id, new: city_new }) => {
-                setFormData(prev => ({ ...prev, city_id: id ?? '', city_new: city_new ?? '' }));
+                setFormData((prev: any) => ({ ...prev, city_id: id ?? '', city_new: city_new ?? '' }));
             }}/>
 
             <TextField label='Address 1' value={formData.address1} name='address1' onChange={handleChange} required/>

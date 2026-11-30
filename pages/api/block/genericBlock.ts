@@ -1,6 +1,5 @@
 import { isValidObjectId, Types } from 'mongoose';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { uploadMedia } from '../basic/media';
 import { createApiHandler, ExtendedRequest } from '../apiHandler';
 import { APIHandlers } from '../../../lib/server/middleware';
 import GenericBlock from 'lib/models/block/GenericBlock';
@@ -8,7 +7,8 @@ import BlockDetail from 'lib/models/block/BlockDetail';
 import { buildFilterQuery } from 'lib/server/plugins/buildFilterQuery';
 import TabBlock from 'lib/models/block/TabBlock';
 import { logError } from 'lib/services/errorService';
-import { cleanContent } from 'lib/services/dataService';
+import { checkNullValue, cleanContent } from 'lib/services/dataService';
+import { uploadMedia } from 'lib/services/mediaService';
 
 // Generic Block
   export async function get_filtered_generic_blocks(req: NextApiRequest, res: NextApiResponse) {
@@ -66,7 +66,7 @@ import { cleanContent } from 'lib/services/dataService';
               media_id,
               mobile_media_id,
               status: data.status ?? true,
-              displayOrder: Number(data.displayOrder) || 0,
+              displayOrder: checkNullValue(data.displayOrder),
               content: cleanContent(data.content),
               updatedAt: new Date(),
             }, { new: true } 
@@ -89,7 +89,7 @@ import { cleanContent } from 'lib/services/dataService';
         media_id,
         mobile_media_id,
         status: data.status ?? true,
-        displayOrder: Number(data.displayOrder) || 0,
+        displayOrder: checkNullValue(data.displayOrder),
         content: cleanContent(data.content),
         createdAt: new Date(),
       });
@@ -189,7 +189,7 @@ import { cleanContent } from 'lib/services/dataService';
               menu: block.menu,
               content: block.content,
               status: block.status ?? true,
-              displayOrder: block.displayOrder ?? null,
+              displayOrder: checkNullValue(block.displayOrder),
             },
             { new: true }
           );
@@ -204,7 +204,7 @@ import { cleanContent } from 'lib/services/dataService';
           menu: block.menu,
           content: block.content,
           status: block.status ?? true,
-          displayOrder: block.displayOrder ?? null,
+          displayOrder: checkNullValue(block.displayOrder),
         });
 
         results.push(created);
